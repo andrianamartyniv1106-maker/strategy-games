@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Domino — Strategy Games</title>
+  <meta name="description" content="Domino game: rules, scoring, and strategy tips." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2258%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>🎲</text></svg>">
+  <style>
+    /* Кнопка теми */
+.theme-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 16px;
+  transition: 0.3s;
+}
+.theme-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+/* Основні змінні */
+:root{
+  --bg:#0f1724;
+  --muted:#94a3b8;
+  --accent:#7c5cff;
+  --card:#0b1220;
+  --radius:14px;
+  color-scheme: dark;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(800px 400px at 10% 10%, rgba(124,92,255,0.09), transparent 6%),
+    radial-gradient(700px 300px at 90% 90%, rgba(0,186,255,0.03), transparent 8%),
+    var(--bg);
+  color:#e6eef8;
+  -webkit-font-smoothing:antialiased;
+  padding:40px 20px 80px;
+  display:flex;
+  justify-content:center;
+}
+.container{
+  max-width:900px;
+  width:100%;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:40px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:white;
+  text-decoration:none;
+}
+.logo{
+  background:linear-gradient(135deg,var(--accent),#2db4ff);
+  width:50px;height:50px;
+  border-radius:10px;
+  display:grid;place-items:center;
+  font-size:26px;
+}
+nav{display:flex; gap:8px; flex-wrap: wrap;}
+    .nav-link{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.03);
+      padding:10px 14px;
+      border-radius:10px;
+      color:var(--muted);
+      text-decoration:none;
+      font-size:14px;
+      transition: all .18s ease;
+    }
+    .nav-link:hover{transform:translateY(-3px) scale(1.02); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.6);}
+
+.nav-link:hover{color:white; background:rgba(255,255,255,0.1);}
+.lang-switch{display:flex; gap:6px;}
+.lang-btn{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.06);
+  padding:8px 12px;
+  border-radius:8px;
+  text-decoration:none;
+  color:var(--muted);
+  font-size:14px;
+}
+.lang-btn.active{color:white;}
+
+h1,h2,h3{color:white;}
+h1{font-size:36px;margin-bottom:10px;}
+h2{margin-top:40px;border-left:4px solid var(--accent);padding-left:10px;}
+p,ul{line-height:1.7;color:#d1d5db;}
+.card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius);
+  padding:24px;
+  margin-top:20px;
+}
+footer{margin-top:50px;color:var(--muted);text-align:center;font-size:13px;}
+
+/* 🎨 Дошка з доміно */
+.domino-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 30px auto;
+  max-width: 340px;
+}
+
+.domino {
+  width: 60px;
+  height: 120px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  border: 2px solid #111;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  transition: transform 0.2s ease;
+}
+.domino:hover {
+  transform: scale(1.05);
+}
+.dots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 50%;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  background: black;
+  border-radius: 50%;
+  margin: auto;
+}
+
+/* Активне посилання у темній темі */
+.nav-link.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Активне посилання у світлій темі */
+body[data-theme="light"] .nav-link.active {
+  background: #7c5cff; /* м’який сірий фон */
+  color: #111827; /* темний текст */
+  border-color: rgba(0,0,0,0.2); /* легка рамка */
+}
+
+/* 🌞 Світла тема */
+body[data-theme="light"] {
+  background: #f3f4f6;
+  color: #111827;
+}
+body[data-theme="light"] p,
+body[data-theme="light"] ul,
+body[data-theme="light"] li,
+body[data-theme="light"] a,
+body[data-theme="light"] footer {
+  color: #111827 !important;
+}
+body[data-theme="light"] h1,
+body[data-theme="light"] h2,
+body[data-theme="light"] h3 {
+  color: #111827 !important;
+}
+body[data-theme="light"] .nav-link,
+body[data-theme="light"] .lang-btn,
+body[data-theme="light"] .theme-btn {
+  background: rgba(0,0,0,0.05);
+  border-color: rgba(0,0,0,0.1);
+  color: #374151;
+}
+body[data-theme="light"] .nav-link:hover,
+body[data-theme="light"] .lang-btn:hover,
+body[data-theme="light"] .theme-btn:hover {
+  background: rgba(0,0,0,0.1);
+  color: #111827;
+}
+body[data-theme="light"] .card {
+  background: rgba(255,255,255,0.9);
+  border-color: rgba(0,0,0,0.1);
+  color: #111827;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index_en.html">
+        <div class="logo">🎲</div>
+        <div><strong>Strategy Games</strong></div>
+      </a>
+
+      <nav>
+        <a class="nav-link" href="index_en.html">Home</a>
+        <a class="nav-link" href="chess_en.html">Chess</a>
+        <a class="nav-link" href="checkers_en.html">Checkers</a>
+        <a class="nav-link" href="go_en.html">Go (Baduk)</a>
+        <a href="domino_en.html" class="nav-link active" style="color:white;">Domino</a>
+      </nav>
+
+      <div class="lang-switch">
+        <a href="domino.html" class="lang-btn" style="color: #7255a6;">🇺🇦 UA</a>
+        <a href="domino_en.html" class="nav-link active">🇺🇸 EN</a>
+        <button id="theme-toggle" class="theme-btn">🌙</button>
+      </div>
+    </header>
+
+    <main>
+      <h1>Domino</h1>
+      <p><strong>Domino</strong> this is a classic board game in which players arrange dice so that adjacent halves have the same number of points. The game combines simple rules with interesting strategic possibilities.</p>
+
+      <h2>🎯 Objective</h2>
+      <p>Be the first to play all your tiles, or have the fewest points when the game ends.</p>
+
+      <h2>🧩 Tiles</h2>
+      <p>The standard domino set has 28 tiles. Each has two halves — numbered from 0 to 6.</p>
+
+      <div class="domino-board">
+        <div class="domino">
+          <div class="dots">
+            <div class="dot"></div><div></div><div class="dot"></div>
+            <div></div><div></div><div></div>
+            <div class="dot"></div><div></div><div class="dot"></div>
+          </div>
+          <div class="dots">
+            <div class="dot"></div><div></div><div class="dot"></div>
+            <div></div><div class="dot"></div><div></div>
+            <div class="dot"></div><div></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="domino">
+          <div class="dots">
+            <div class="dot"></div><div></div><div class="dot"></div>
+            <div></div><div class="dot"></div><div></div>
+            <div class="dot"></div><div></div><div class="dot"></div>
+          </div>
+          <div class="dots">
+            <div class="dot"></div><div></div><div></div>
+            <div></div><div class="dot"></div><div></div>
+            <div></div><div></div><div class="dot"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <h2>📜 Rules</h2>
+      <ul>
+        <li>2–4 players take part.</li>
+        <li>Each gets 7 tiles.</li>
+        <li>The player with the highest double starts.</li>
+        <li>Players place tiles matching the open ends.</li>
+        <li>If you can't play — draw from the stock.</li>
+      </ul>
+
+      <h2>🏁 End of the Game</h2>
+      <ul>
+        <li>The first player to use all tiles wins.</li>
+        <li>If blocked, the one with the fewest points wins.</li>
+      </ul>
+
+      <div class="card">
+        <h3>💡 Tip</h3>
+        <p>Watch which tiles are played to guess what remains. Save your doubles to block the opponent!</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+    document.body.dataset.theme = currentTheme;
+    updateButtonIcon();
+    toggleBtn.addEventListener('click', () => {
+      const newTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.body.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+      updateButtonIcon();
+    });
+    function updateButtonIcon() {
+      toggleBtn.textContent = document.body.dataset.theme === 'dark' ? '🌙' : '☀️';
+    }
+  </script>
+</body>
+</html>

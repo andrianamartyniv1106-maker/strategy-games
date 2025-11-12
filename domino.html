@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Доміно — Ігри зі стратегією</title>
+  <meta name="description" content="Детальний опис гри в доміно: правила, підрахунок очок, історія та стратегія." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2258%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>🎲</text></svg>">
+
+  <style>
+/* Кнопка теми */
+.theme-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 16px;
+  transition: 0.3s;
+}
+.theme-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+.theme-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+/* Основні змінні */
+:root{
+  --bg:#0f1724;
+  --muted:#94a3b8;
+  --accent:#7c5cff;
+  --card:#0b1220;
+  --radius:14px;
+  color-scheme: dark;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(800px 400px at 10% 10%, rgba(124,92,255,0.09), transparent 6%),
+    radial-gradient(700px 300px at 90% 90%, rgba(0,186,255,0.03), transparent 8%),
+    var(--bg);
+  color:#e6eef8;
+  -webkit-font-smoothing:antialiased;
+  padding:40px 20px 80px;
+  display:flex;
+  justify-content:center;
+}
+.container{
+  max-width:900px;
+  width:100%;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:40px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:white;
+  text-decoration:none;
+}
+.logo{
+  background:linear-gradient(135deg,var(--accent),#2db4ff);
+  width:50px;height:50px;
+  border-radius:10px;
+  display:grid;place-items:center;
+  font-size:26px;
+}
+nav{display:flex; gap:8px; flex-wrap: wrap;}
+    .nav-link{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.03);
+      padding:10px 14px;
+      border-radius:10px;
+      color:var(--muted);
+      text-decoration:none;
+      font-size:14px;
+      transition: all .18s ease;
+    }
+.nav-link:hover{transform:translateY(-3px) scale(1.02); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.6);}
+.nav-link:hover{color:white; background:rgba(255,255,255,0.1);}
+.lang-switch{display:flex; gap:6px;}
+.lang-btn{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.06);
+  padding:8px 12px;
+  border-radius:8px;
+  text-decoration:none;
+  color:var(--muted);
+  font-size:14px;
+}
+.lang-btn.active{color:white;}
+
+h1,h2,h3{color:white;}
+h1{font-size:36px;margin-bottom:10px;}
+h2{margin-top:40px;border-left:4px solid var(--accent);padding-left:10px;}
+p,ul{line-height:1.7;color:#d1d5db;}
+.card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius);
+  padding:24px;
+  margin-top:20px;
+}
+footer{margin-top:50px;color:var(--muted);text-align:center;font-size:13px;}
+
+/* 🎨 Дошка з доміно */
+.domino-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 30px auto;
+  max-width: 340px;
+}
+
+.domino {
+  width: 60px;
+  height: 120px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  border: 2px solid #111;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  transition: transform 0.2s ease;
+}
+.domino:hover {
+  transform: scale(1.05);
+}
+.dots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 50%;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  background: rgb(0, 0, 0);
+  border-radius: 50%;
+  margin: auto;
+}
+
+/* Активне посилання у темній темі */
+.nav-link.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Активне посилання у світлій темі */
+body[data-theme="light"] .nav-link.active {
+  background: #7c5cff; /* м’який сірий фон */
+  color: #111827; /* темний текст */
+  border-color: rgba(0,0,0,0.2); /* легка рамка */
+}
+
+/* 🌞 Світла тема */
+body[data-theme="light"] {
+  background: #f3f4f6;
+  color: #111827;
+}
+body[data-theme="light"] p,
+body[data-theme="light"] ul,
+body[data-theme="light"] li,
+body[data-theme="light"] a,
+body[data-theme="light"] footer {
+  color: #111827 !important;
+}
+body[data-theme="light"] h1,
+body[data-theme="light"] h2,
+body[data-theme="light"] h3 {
+  color: #111827 !important;
+}
+body[data-theme="light"] .nav-link,
+body[data-theme="light"] .lang-btn,
+body[data-theme="light"] .theme-btn {
+  background: rgba(0,0,0,0.05);
+  border-color: rgba(0,0,0,0.1);
+  color: #374151;
+}
+body[data-theme="light"] .nav-link:hover,
+body[data-theme="light"] .lang-btn:hover,
+body[data-theme="light"] .theme-btn:hover {
+  background: rgba(0,0,0,0.1);
+  color: #111827;
+}
+body[data-theme="light"] .card {
+  background: rgba(255,255,255,0.9);
+  border-color: rgba(0,0,0,0.1);
+  color: #111827;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">
+        <div class="logo">🎲</div>
+        <div><strong>Ігри зі стратегією</strong></div>
+      </a>
+
+      <nav>
+        <a class="nav-link" href="index.html">Головна</a>
+        <a class="nav-link" href="chess.html">Шахи</a>
+        <a class="nav-link" href="checkers.html">Шашки</a>
+        <a class="nav-link" href="go.html">Го (Бадук)</a>
+        <a href="domino.html" class="nav-link active" style="color:white;">Доміно</a>
+      </nav>
+
+      <div class="lang-switch">
+        <a href="domino.html" class="nav-link active" style="color: #ffffff;">🇺🇦 UA</a>
+        <a href="domino_en.html" class="lang-btn active" style="color: #7255a6;">🇺🇸 EN</a>
+        <button id="theme-toggle" class="theme-btn">🌙</button>
+      </div>
+    </header>
+
+    <main>
+      <h1>Доміно</h1>
+      <p><strong>Доміно</strong> — це класична настільна гра, у якій гравці складають кісточки так, щоб суміжні половини мали однакову кількість очок.  
+      Гра поєднує прості правила з цікавими стратегічними можливостями.</p>
+
+      <h2>🎯 Мета гри</h2>
+      <p>Першим викласти всі свої кісточки або набрати менше очок, ніж суперник, якщо гра зупиняється.</p>
+
+      <h2>🧩 Ігрове поле</h2>
+      <p>Доміно складається з 28 кісточок. Кожна має дві половини — з 0 до 6 очок (у класичному варіанті).</p>
+
+      <div class="domino-board">
+        <div class="domino">
+          <div class="dots">
+            <div class="dot"></div><div></div><div class="dot"></div>
+            <div></div><div></div><div></div>
+            <div class="dot"></div><div></div><div class="dot"></div>
+          </div>
+          <div class="dots">
+            <div class="dot"></div><div></div><div class="dot"></div>
+            <div></div><div class="dot"></div><div></div>
+            <div class="dot"></div><div></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="domino">
+          <div class="dots">
+            <div class="dot"></div><div></div><div class="dot"></div>
+            <div></div><div class="dot"></div><div></div>
+            <div class="dot"></div><div></div><div class="dot"></div>
+          </div>
+          <div class="dots">
+            <div class="dot"></div><div></div><div></div>
+            <div></div><div class="dot"></div><div></div>
+            <div></div><div></div><div class="dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <h2>📜 Правила гри</h2>
+      <ul>
+        <li>Грають від 2 до 4 гравців.</li>
+        <li>Кожен отримує по 7 кісточок (якщо двоє грають — решта йде в запас).</li>
+        <li>Починає той, у кого є «подвійка» (кісточка з однаковими значеннями з обох сторін, наприклад 6–6).</li>
+        <li>Гравці по черзі викладають кісточки, суміщаючи однакові числа.</li>
+        <li>Якщо немає можливого ходу — гравець бере кісточку з запасу.</li>
+      </ul>
+
+      <h2>🏁 Завершення гри</h2>
+      <ul>
+        <li>Гра завершується, коли один із гравців виклав усі свої кісточки.</li>
+        <li>Якщо жоден не може зробити хід — виграє той, у кого найменше очок на руках.</li>
+      </ul>
+
+      <div class="card">
+        <h3>💡 Порада</h3>
+        <p>Слідкуйте за кісточками, які вже на полі — це допоможе здогадатися, що залишилось у суперника.  
+        Зберігайте “подвійки” для вигідних моментів, щоб блокувати хід суперника.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+    document.body.dataset.theme = currentTheme;
+    updateButtonIcon();
+
+    toggleBtn.addEventListener('click', () => {
+      const newTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.body.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+      updateButtonIcon();
+    });
+
+    function updateButtonIcon() {
+      toggleBtn.textContent = document.body.dataset.theme === 'dark' ? '🌙' : '☀️';
+    }
+  </script>
+</body>
+</html>

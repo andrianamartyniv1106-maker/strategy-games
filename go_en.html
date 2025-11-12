@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Го (Бадук) — Ігри зі стратегією</title>
+  <meta name="description" content="Правила гри в Го (Бадук): стратегія, основи, поради для початківців." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2258%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>⚫</text></svg>">
+
+  <style>
+    .theme-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .theme-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    :root{
+      --bg:#0f1724;
+      --muted:#94a3b8;
+      --accent:#7c5cff;
+      --card:#0b1220;
+      --radius:14px;
+      --blur:10px;
+      color-scheme: dark;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{
+      margin:0;
+      background:
+        radial-gradient(800px 400px at 10% 10%, rgba(124,92,255,0.09), transparent 6%),
+        radial-gradient(700px 300px at 90% 90%, rgba(0,186,255,0.03), transparent 8%),
+        var(--bg);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      padding:40px 20px 80px;
+      display:flex;
+      justify-content:center;
+    }
+    .container{
+      max-width:900px;
+      width:100%;
+    }
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:40px;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:white;
+      text-decoration:none;
+    }
+    .logo{
+      background:linear-gradient(135deg,var(--accent),#2db4ff);
+      width:50px;height:50px;
+      border-radius:10px;
+      display:grid;place-items:center;
+      font-size:26px;
+    }
+
+    nav{display:flex; gap:8px; flex-wrap: wrap;}
+    .nav-link{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.03);
+      padding:10px 14px;
+      border-radius:10px;
+      color:var(--muted);
+      text-decoration:none;
+      font-size:14px;
+      transition: all .18s ease;
+    }
+    
+    .nav-link:hover{transform:translateY(-3px) scale(1.02); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.6);}
+    .nav-link:hover{color:white; background:rgba(255,255,255,0.1);}
+    .lang-switch{display:flex; gap:6px;}
+    .lang-btn{
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.06);
+      padding:8px 12px;
+      border-radius:8px;
+      text-decoration:none;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .lang-btn.active{color:white;}
+    h1,h2,h3{color:white;}
+    h1{font-size:36px;margin-bottom:10px;}
+    h2{margin-top:40px;border-left:4px solid var(--accent);padding-left:10px;}
+    p{line-height:1.7;color:#d1d5db;}
+    ul{color:#d1d5db;line-height:1.7;}
+    .card{
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:var(--radius);
+      padding:24px;
+      margin-top:20px;
+    }
+
+    /*дошка*/
+    .go-classic {
+  position: relative;
+  width: 380px;
+  height: 380px;
+  margin: 30px auto;
+  background: #d7a86e; /* дерев’яний колір */
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+/* 🔳 Сітка дошки Го */
+.go-grid {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+
+  background-image:
+    linear-gradient(to right, rgba(0,0,0,0.6) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,0,0,0.6) 1px, transparent 1px);
+  
+  /* 🔧 Тепер лінії рівномірно розподілені */
+  background-size: calc((100% - 0px) / 9) calc((100% - 0px) / 9);
+  background-position: left top;
+  border: 1px solid rgba(0,0,0,0.6); /* додано крайні лінії */
+}
+
+/* ⚫⚪ Камені */
+.stone {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  transform: translate(-50%, -50%);
+}
+
+.stone.black {
+  background: radial-gradient(circle at 30% 30%, #444, #000);
+}
+
+.stone.white {
+  background: radial-gradient(circle at 30% 30%, #fff, #ddd);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+/* Активне посилання у темній темі */
+.nav-link.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Активне посилання у світлій темі */
+body[data-theme="light"] .nav-link.active {
+  background: #7c5cff; /* м’який сірий фон */
+  color: #111827; /* темний текст */
+  border-color: rgba(0,0,0,0.2); /* легка рамка */
+}
+
+    /* 🌞 Світла тема */
+    body[data-theme="light"] {
+      background: #f3f4f6;
+      color: #111827;
+    }
+    body[data-theme="light"] p,
+    body[data-theme="light"] ul,
+    body[data-theme="light"] li,
+    body[data-theme="light"] a,
+    body[data-theme="light"] footer {
+      color: #111827 !important;
+    }
+    body[data-theme="light"] h1,
+    body[data-theme="light"] h2,
+    body[data-theme="light"] h3 {
+      color: #111827 !important;
+    }
+    body[data-theme="light"] .nav-link,
+    body[data-theme="light"] .lang-btn,
+    body[data-theme="light"] .theme-btn {
+      background: rgba(0,0,0,0.05);
+      border-color: rgba(0,0,0,0.1);
+      color: #374151;
+    }
+    body[data-theme="light"] .nav-link:hover,
+    body[data-theme="light"] .lang-btn:hover,
+    body[data-theme="light"] .theme-btn:hover {
+      background: rgba(0,0,0,0.1);
+      color: #111827;
+    }
+    body[data-theme="light"] .card {
+      background: rgba(255,255,255,0.9);
+      border-color: rgba(0,0,0,0.1);
+      color: #111827;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">
+        <div class="logo">⚫</div>
+        <div><strong>Strategy Games</strong></div>
+      </a>
+
+      <nav>
+        <a class="nav-link" href="index_en.html">Home</a>
+        <a class="nav-link" href="chess_en.html">Chess</a>
+        <a class="nav-link" href="checkers_en.html">Checkers</a>
+        <a class="nav-link active" href="go_en.html" style="color:white;">Go (Baduk)</a>
+        <a href="domino_en.html" class="nav-link">Domino</a>
+      </nav>
+
+      <div class="lang-switch">
+        <a href="go.html" class="lang-btn active" style="color: #7255a6;">🇺🇦 UA</a>
+        <a href="go_en.html" class="nav-link active" style="color: #ffffff;">🇺🇸 EN</a>
+        <button id="theme-toggle" class="theme-btn">🌙</button>
+      </div>
+    </header>
+
+    <main>
+      <h1>Go (Baduk)</h1>
+      <p><strong>Go</strong> — one of the oldest board games in the world, which originated over 2,500 years ago in China.  
+        Despite its simple rules, it has infinite depth, and the number of possible positions exceeds the number of atoms in the universe.</p>
+
+      <h2>🎯 The goal of the game</h2>
+      <p>The goal of each player is to capture more of the board than their opponent by surrounding territories with their stones.  
+        Black moves first, then white, and so on.</p>
+
+      <div class="go-board">
+        <h2>🧩 Playing field</h2>
+        <p>The Go board consists of a 19×19 grid, but beginners are often advised to start with smaller boards — for example, 9×9 or 13×13.  
+            The stones are placed at the intersections of the lines, rather than in cells, as in chess.</p>
+        
+            <div class="go-classic">
+                <div class="go-grid"></div>
+                <div class="stone black" style="top: 45%; left: 45%;"></div>
+                <div class="stone white" style="top: 45%; left: 55%;"></div>
+                <div class="stone black" style="top: 55%; left: 55%;"></div>
+                <div class="stone white" style="top: 55%; left: 45%;"></div>
+                <div class="stone black" style="top: 55%; left: 65%;"></div>
+                <div class="stone white" style="top: 65%; left: 45%;"></div>
+                <div class="stone black" style="top: 45%; left: 35%;"></div>
+                <div class="stone white" style="top: 65%; left: 55%;"></div>
+              </div>
+        
+      </div>
+
+      <h2>📜 Basic rules</h2>
+      <ul>
+        <li>The player with the black stones goes first.</li>
+        <li>A stone or group of stones is removed from the board if it is completely surrounded by the opponent.</li>
+        <li>You cannot repeat a previous position (the “ko” rule).</li>
+        <li>The game ends when both players pass in succession.</li>
+        <li>The winner is determined by the number of territories and stones captured.</li>
+      </ul>
+
+      <h2>💡 Tips for beginners</h2>
+      <div class="card">
+        <p>1️⃣ Start with smaller boards (9×9) to better understand the basic logic.<br>
+        2️⃣ Build strong groups of stones — isolated ones are easy to remove.<br>
+        3️⃣ Corners are more important than the center at the beginning of the game.<br>
+        4️⃣ Don't try to grab everything — play strategically.<br>
+        5️⃣ Learn to recognize “live” and “dead” groups.</p>
+      </div>
+
+      <h2>📖 Interesting facts</h2>
+      <p>Go is considered one of the most profound strategic games in the world.   
+        In 2016, Google DeepMind's <strong>AlphaGo</strong> program defeated a professional player for the first time, marking a historic moment in the development of artificial intelligence.</p>
+
+    </main>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+    document.body.dataset.theme = currentTheme;
+    updateButtonIcon();
+
+    toggleBtn.addEventListener('click', () => {
+      const newTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.body.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+      updateButtonIcon();
+    });
+
+    function updateButtonIcon() {
+      toggleBtn.textContent = document.body.dataset.theme === 'dark' ? '🌙' : '☀️';
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Шахи — Ігри зі стратегією</title>
+  <meta name="description" content="Детальний опис гри у шахи: правила, фігури, стратегія, історія." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2258%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>♔</text></svg>">
+
+  <style>
+
+.theme-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 16px;
+  transition: 0.3s;
+}
+.theme-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+:root{
+      --bg:#0f1724;
+      --muted:#94a3b8;
+      --accent:#7c5cff;
+      --card:#0b1220;
+      --radius:14px;
+      --blur:10px;
+      color-scheme: dark;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{
+      margin:0;
+      background:
+        radial-gradient(800px 400px at 10% 10%, rgba(124,92,255,0.09), transparent 6%),
+        radial-gradient(700px 300px at 90% 90%, rgba(0,186,255,0.03), transparent 8%),
+        var(--bg);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      padding:40px 20px 80px;
+      display:flex;
+      justify-content:center;
+    }
+    .container{
+      max-width:900px;
+      width:100%;
+    }
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:40px;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:white;
+      text-decoration:none;
+    }
+    .logo{
+      background:linear-gradient(135deg,var(--accent),#2db4ff);
+      width:50px;height:50px;
+      border-radius:10px;
+      display:grid;place-items:center;
+      font-size:26px;
+    }
+    nav{display:flex; gap:8px; flex-wrap: wrap;}
+    .nav-link{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.03);
+      padding:10px 14px;
+      border-radius:10px;
+      color:var(--muted);
+      text-decoration:none;
+      font-size:14px;
+      transition: all .18s ease;
+    }
+    .nav-link:hover{transform:translateY(-3px) scale(1.02); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.6);}
+
+    .nav-link:hover{color:white; background:rgba(255,255,255,0.1);}
+    .lang-switch{display:flex; gap:6px;}
+    .lang-btn{
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.06);
+      padding:8px 12px;
+      border-radius:8px;
+      text-decoration:none;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .lang-btn.active{color:white;}
+
+    h1,h2,h3{color:white;}
+    h1{font-size:36px;margin-bottom:10px;}
+    h2{margin-top:40px;border-left:4px solid var(--accent);padding-left:10px;}
+    p{line-height:1.7;color:#d1d5db;}
+    ul{color:#d1d5db;line-height:1.7;}
+    .card{
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:var(--radius);
+      padding:24px;
+      margin-top:20px;
+    }
+    .chess-diagram{
+      display:grid;
+      grid-template-columns:repeat(8,40px);
+      grid-template-rows:repeat(8,40px);
+      border:2px solid #fff;
+      margin:20px auto;
+      width:320px;
+    }
+    .cell{
+      display:flex;align-items:center;justify-content:center;
+      font-size:22px;
+    }
+    .dark{background:#1e293b;}
+    .light{background:#e2e8f0;color:black;}
+    footer{margin-top:50px;color:var(--muted);text-align:center;font-size:13px;}
+  
+  /* 🌞 Світла тема */
+body[data-theme="light"] {
+  background: #f3f4f6;
+  color: #111827; /* <-- чорний текст */
+}
+
+/* Основний текст і посилання */
+body[data-theme="light"] p,
+body[data-theme="light"] ul,
+body[data-theme="light"] li,
+body[data-theme="light"] a,
+body[data-theme="light"] footer {
+  color: #111827 !important;
+}
+
+/* Активне посилання у темній темі */
+.nav-link.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Активне посилання у світлій темі */
+body[data-theme="light"] .nav-link.active {
+  background: #7c5cff; /* м’який сірий фон */
+  color: #111827; /* темний текст */
+  border-color: rgba(0,0,0,0.2); /* легка рамка */
+}
+
+/* Заголовки */
+body[data-theme="light"] h1,
+body[data-theme="light"] h2,
+body[data-theme="light"] h3 {
+  color: #111827 !important;
+}
+
+/* Елементи навігації, кнопки тощо */
+body[data-theme="light"] .nav-link,
+body[data-theme="light"] .lang-btn,
+body[data-theme="light"] .theme-btn {
+  background: rgba(0,0,0,0.05);
+  border-color: rgba(0,0,0,0.1);
+  color: #374151;
+}
+
+body[data-theme="light"] .nav-link:hover,
+body[data-theme="light"] .lang-btn:hover,
+body[data-theme="light"] .theme-btn:hover {
+  background: rgba(0,0,0,0.1);
+  color: #111827;
+}
+
+/* Карточки / блоки */
+body[data-theme="light"] .card {
+  background: rgba(255,255,255,0.9);
+  border-color: rgba(0,0,0,0.1);
+  color: #111827;
+}
+
+/* Світла тема для клітинок дошки */
+body[data-theme="light"] .dark {
+  background: #9ca3af; /* темно-сірий */
+}
+body[data-theme="light"] .light {
+  background: #f9fafb;
+  color: #111827;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">
+        <div class="logo">♞</div>
+        <div><strong>Ігри зі стратегією</strong></div>
+      </a>
+
+      <nav>
+        <a class="nav-link" href="index.html">Головна</a>
+        <a href="chess.html" class="nav-link active" style="color:white;">Шахи</a>
+        <a class="nav-link" href="checkers.html">Шашки</a>
+        <a class="nav-link" href="go.html">Го (Бадук)</a>
+        <a class="nav-link" href="domino.html">Доміно</a>
+      </nav>
+
+      <div class="lang-switch">
+        <a href="chess.html" class="nav-link active">🇺🇦 UA</a>
+        <a href="chess_en.html" class="lang-btn" style="color: #7255a6;">🇺🇸 EN</a>
+        <button id="theme-toggle" class="theme-btn">🌙</button>
+      </div>
+      
+    </header>
+
+    <main>
+      <h1>Шахи</h1>
+      <p><strong>Шахи</strong> — це класична стратегічна настільна гра для двох гравців, яка виникла понад тисячу років тому. Мета гри — поставити суперниковому королю «шах і мат», тобто створити ситуацію, в якій король перебуває під ударом і не має жодного безпечного ходу.</p>
+
+      <h2>🎯 Мета гри</h2>
+      <p>Перемога досягається, коли суперниковий король не може уникнути захоплення — це називається <strong>мат</strong>. Якщо жоден гравець не може перемогти, гра закінчується <strong>нічиєю</strong>.</p>
+
+      <h2>🧩 Ігрове поле</h2>
+      <p>Дошка складається з 64 клітин (8×8), чергуються світлі та темні клітини. Кожен гравець має 16 фігур: 8 пішаків, 2 тури, 2 коні, 2 слони, ферзя та короля.</p>
+
+      <div class="chess-diagram">
+        
+        <script>
+         const container = document.currentScript.parentElement;
+          for(let row=0; row<8; row++){
+            for(let col=0; col<8; col++){
+              const cell=document.createElement('div');
+              cell.className = 'cell ' + ((row + col) % 2 ? 'dark' : 'light');
+              if (row === 0) cell.textContent = ['♜','♞','♝','♛','♚','♝','♞','♜'][col];
+              else if (row === 1) cell.textContent = '♟';
+              else if (row === 6) cell.textContent = '♙';
+              else if (row === 7) cell.textContent = ['♖','♘','♗','♕','♔','♗','♘','♖'][col];
+              container.appendChild(cell);
+            }
+          }
+        </script>
+      </div>
+
+      <h2>♙ Фігури та їхні ходи</h2>
+      <ul>
+        <li><strong>Пішак (♙)</strong> — ходить уперед на одну клітину, а з початкової позиції — на дві. Б'є по діагоналі вперед.</li>
+        <li><strong>Тура (♖)</strong> — ходить на будь-яку кількість клітин по горизонталі або вертикалі.</li>
+        <li><strong>Кінь (♘)</strong> — ходить літерою «Г» (2 клітини в одному напрямку + 1 у перпендикулярному).</li>
+        <li><strong>Слон (♗)</strong> — рухається лише по діагоналі.</li>
+        <li><strong>Ферзь (♕)</strong> — поєднує ходи тури і слона (по діагоналі, горизонталі чи вертикалі).</li>
+        <li><strong>Король (♔)</strong> — ходить на одну клітину в будь-якому напрямку. Якщо його можна взяти наступним ходом, це <strong>шах</strong>.</li>
+      </ul>
+
+      <h2>⚙️ Спеціальні правила</h2>
+      <ul>
+        <li><strong>Рокіровка</strong> — одночасний хід короля і тури для захисту. Король пересувається на дві клітини до тури, тура стає поруч з ним. Можлива лише якщо обидві фігури ще не ходили, і між ними немає фігур.</li>
+        <li><strong>Взяття на проході</strong> — якщо пішак суперника робить хід на дві клітини вперед повз вашого пішака, ви можете взяти його якби він рухався лише на одну клітину.</li>
+        <li><strong>Перетворення пішака</strong> — коли пішак досягає останньої горизонталі, він може стати будь-якою фігурою (крім короля).</li>
+      </ul>
+
+      <h2>🏁 Завершення гри</h2>
+      <ul>
+        <li><strong>Мат</strong> — король під шахом і не може уникнути удару → перемога суперника.</li>
+        <li><strong>Пат</strong> — гравець не має ходів, але його король не під шахом → нічия.</li>
+        <li><strong>Нічия</strong> можлива також за взаємною згодою або повторенням позиції 3 рази.</li>
+      </ul>
+
+      <div class="card">
+        <h3>💡 Порада для початківців</h3>
+        <p>1️⃣ Розвивайте фігури на початку гри.<br>
+        2️⃣ Контролюйте центр дошки.<br>
+        3️⃣ Захищайте свого короля (робіть рокіровку).<br>
+        4️⃣ Думайте на кілька ходів наперед.<br>
+        5️⃣ Після кожного ходу запитуйте себе: «Що може зробити суперник?»</p>
+      </div>
+
+    </main>
+  </div>
+  <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+  
+    document.body.dataset.theme = currentTheme;
+    updateButtonIcon();
+  
+    toggleBtn.addEventListener('click', () => {
+      const newTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.body.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+      updateButtonIcon();
+    });
+  
+    function updateButtonIcon() {
+      toggleBtn.textContent = document.body.dataset.theme === 'dark' ? '🌙' : '☀️';
+    }
+  </script>
+  
+</body>
+</html>
+
